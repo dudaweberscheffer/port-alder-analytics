@@ -22,7 +22,7 @@ Transformar dados hoteleiros em informações acessíveis, facilitando a compara
 - Pandas
 - Plotly Express
 - Streamlit
-- JavaScript
+- SQLite e SQL
 - VS Code
 
 ## Estrutura do projeto
