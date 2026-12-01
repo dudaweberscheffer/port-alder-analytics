@@ -110,6 +110,18 @@ Prompt utilizado no ChatGPT: “Analise o dashboard que desenvolvi, considerando
 
 A partir dessa revisão, identifiquei novas possibilidades de aprimoramento, como a comparação direta entre hotéis, recomendações estratégicas, exportação de tabelas e a criação de uma seção dedicada aos eventos e às projeções para 2029. 
 
+**Banco de dados — 24/11 a 28/11/2026** 
+
+Durante essa etapa, comecei a desenvolver o banco de dados utilizando SQLite e SQL, organizando as informações dos hotéis em tabelas relacionadas. Também foram desenvolvidas consultas SQL e um diagrama entidade-relacionamento.
+
+Com o auxílio do Claude, realizei uma revisão técnica do projeto, identificando possíveis melhorias relacionadas à integridade dos dados, à normalização das tabelas, às traduções dos cenários de avaliações e aos cálculos da projeção.
+
+Posteriormente, com o auxílio do ChatGPT, realizei a integração do banco de dados SQLite com o dashboard. Dessa forma, o painel deixou de consultar diretamente os arquivos JSONL e passou a utilizar as informações armazenadas no banco de dados.
+
+Durante os testes, encontrei dificuldades no carregamento dos dados. Após executar novamente o código de criação do banco e reiniciar o Streamlit, consegui solucionar o problema.
+
+Essa etapa permitiu compreender melhor a relação entre Python, SQL, banco de dados e visualização de dados, reunindo os conhecimentos adquiridos durante o curso em um único projeto.
+
 **Ferramentas utilizadas**
 
 Python: linguagem principal do projeto. 
