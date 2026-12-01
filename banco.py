@@ -8,8 +8,8 @@ O que este script faz:
      (também salva tudo em resultados_consultas.txt).
 
 Como rodar (nesta pasta):
-    python criar_banco.py                 # procura os .jsonl sozinho
-    python criar_banco.py caminho/dados   # ou diga onde eles estão
+    python banco.py                 # procura os .jsonl sozinho
+    python banco.py caminho/dados   # ou diga onde eles estão
 
 Só precisa de Python + Pandas (o SQLite já vem com o Python).
 """
@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pandas as pd
 
-AQUI = Path(__file__).parent
+AQUI = Path(__file__).resolve().parent
 BANCO = AQUI / "port_alder.db"
 SAIDA = AQUI / "resultados_consultas.txt"
 
@@ -50,14 +50,13 @@ def achar_pasta_dados():
     for c in [AQUI, AQUI / "dados", AQUI.parent / "dados", AQUI.parent, Path.cwd()]:
         if (c / "hotels.jsonl").exists():
             return c
-    sys.exit("Não achei hotels.jsonl. Rode: python criar_banco.py CAMINHO_DA_PASTA_DOS_DADOS")
+    sys.exit("Não achei hotels.jsonl. Rode: python banco.py CAMINHO_DA_PASTA_DOS_DADOS")
 
 
 def ler(pasta, nome):
     arq = pasta / f"{nome}.jsonl"
     if not arq.exists():
-        print(f"  aviso: {arq.name} não encontrado, tabela ignorada")
-        return None
+        raise FileNotFoundError(f"Arquivo necessário não encontrado: {arq}")
     df = pd.read_json(arq, lines=True, convert_dates=False)
     for col in COLUNAS_DATA:                       # datas viram texto AAAA-MM-DD
         if col in df.columns:
@@ -95,16 +94,11 @@ def importar(con, pasta):
     con.execute("PRAGMA foreign_keys = ON")
     for nome in TABELAS:
         df = ler(pasta, nome)
-        if df is None:
-            continue
-        try:
-            criar_tabela(con, nome, df, restricoes=True)
-            print(f"  {nome}: {len(df):,} linhas".replace(",", "."))
-        except sqlite3.IntegrityError as erro:
-            print(f"  aviso: {nome} não aceitou as chaves ({erro}); criada sem restrições")
-            con.rollback()
-            criar_tabela(con, nome, df, restricoes=False)
-            print(f"  {nome}: {len(df):,} linhas".replace(",", "."))
+        pk = PK[nome]
+        if df.empty or df[pk].isna().any().any() or df.duplicated(pk).any():
+            raise ValueError(f"Tabela {nome}: registros vazios ou chave primária nula/duplicada.")
+        criar_tabela(con, nome, df, restricoes=True)
+        print(f"  {nome}: {len(df):,} linhas".replace(",", "."))
     # Índices nas colunas de ligação, para as consultas ficarem rápidas
     for tab in TABELAS:
         cols = [r[1] for r in con.execute(f'PRAGMA table_info("{tab}")')]
@@ -115,7 +109,10 @@ def importar(con, pasta):
 
 
 def rodar_consultas(con):
-    texto = (AQUI / "consultas.sql").read_text(encoding="utf-8")
+    arquivo = next((AQUI / n for n in ("Consulta.sql", "consultas.sql") if (AQUI / n).is_file()), None)
+    if arquivo is None:
+        raise FileNotFoundError("Coloque Consulta.sql ao lado de banco.py.")
+    texto = arquivo.read_text(encoding="utf-8-sig")
     blocos = [b for b in texto.split("-- Consulta ")[1:]]
     saida = []
     for bloco in blocos:
@@ -134,11 +131,24 @@ def rodar_consultas(con):
 
 
 if __name__ == "__main__":
+    from contextlib import closing
+    import tempfile
+
     pasta = achar_pasta_dados()
     print(f"Lendo os dados de: {pasta}")
-    if BANCO.exists():
-        BANCO.unlink()                             # recria o banco do zero
-    con = sqlite3.connect(BANCO)
-    importar(con, pasta)
-    rodar_consultas(con)
-    con.close()
+    # Monta uma cópia temporária: se houver erro, preserva o banco anterior.
+    try:
+        with tempfile.TemporaryDirectory(dir=AQUI) as tmp:
+            novo = Path(tmp) / BANCO.name
+            with closing(sqlite3.connect(novo)) as con:
+                importar(con, pasta)
+                if con.execute("PRAGMA foreign_key_check").fetchone():
+                    raise ValueError("Há relacionamentos inválidos no banco.")
+                if con.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                    raise ValueError("Falha na integridade do SQLite.")
+            novo.replace(BANCO)
+        print(f"Banco criado: {BANCO}")
+        with closing(sqlite3.connect(BANCO)) as con:
+            rodar_consultas(con)
+    except (OSError, sqlite3.Error, ValueError, KeyError) as erro:
+        sys.exit(f"Erro: {erro}")
