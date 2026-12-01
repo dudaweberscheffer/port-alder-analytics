@@ -1,10 +1,9 @@
 """
 Port Alder Analytics - dashboard com os dados reais (Streamlit + Pandas + Plotly)
-
-Coloque este arquivo na MESMA pasta dos arquivos .jsonl e rode:
-    python -m streamlit run dashboard.py
 """
 import html
+import sqlite3
+from contextlib import closing
 import re
 from collections import Counter
 from pathlib import Path
@@ -23,7 +22,11 @@ except ImportError:                     # sem ela, o painel mostra barras de pal
 
 st.set_page_config(page_title="Port Alder Analytics", layout="wide")
 
-PASTA = Path(__file__).resolve().parent / "dados"
+AQUI = Path(__file__).resolve().parent
+# Aceita scripts na raiz ou nas pastas banco/ e dashboard/.
+CANDIDATOS_BANCO = [AQUI / "port_alder.db", AQUI / "banco" / "port_alder.db",
+                    AQUI.parent / "banco" / "port_alder.db", AQUI.parent / "port_alder.db"]
+BANCO = next((p for p in CANDIDATOS_BANCO if p.is_file()), CANDIDATOS_BANCO[0])
 MOEDA = "US$"                          # moeda original do dataset (dólar americano)
 MESES = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun",
          "Jul", "Ago", "Set", "Out", "Nov", "Dez"]
@@ -423,43 +426,61 @@ def cartao_avaliacao(r, i):
 # 2) CARREGAR OS DADOS (uma vez só, graças ao cache)
 # ===============================================================
 @st.cache_data
-def carregar():
-    def ler(nome):
-        return pd.read_json(PASTA / f"{nome}.jsonl", lines=True)
+def carregar(caminho_banco, versao_banco):
+    # A versão (data de alteração e tamanho) invalida o cache após recriar o banco.
+    # mode=ro impede que o painel altere o banco ou crie um arquivo vazio.
+    uri = Path(caminho_banco).resolve().as_uri() + "?mode=ro"
+    with closing(sqlite3.connect(uri, uri=True)) as con:
+        con.execute("BEGIN")
 
-    # Tabela de "dicionário": liga hotel_id ao nome e à categoria (tier)
-    hoteis = (ler("hotels")[["hotel_id", "name", "tier"]]
-              .rename(columns={"name": "hotel", "tier": "categoria"}))
+        def ler(nome):
+            tabelas = {"hotels", "daily_market", "rate_decisions", "reviews", "review_scenarios"}
+            if nome not in tabelas:
+                raise ValueError(f"Tabela desconhecida: {nome}")
+            return pd.read_sql_query(f'SELECT * FROM "{nome}"', con)
 
-    diario = ler("daily_market").rename(
-        columns={"hotel_name": "hotel", "tier": "categoria"})
-    diario["date"] = pd.to_datetime(diario["date"])
-    # RevPAR do grupo de concorrentes x quartos: serve para o RGI agregado
-    diario["cs_rec"] = diario["comp_set_revpar"] * diario["rooms_available"]
-    # Índices de preço (ARI) e de ocupação (MPI) já vêm prontos no dataset.
-    # Para juntar vários dias, ponderamos: ARI pelos quartos vendidos, MPI pelos disponíveis.
-    diario["ari_w"] = diario["ari"] * diario["rooms_sold"]
-    diario["mpi_w"] = diario["mpi"] * diario["rooms_available"]
+        # Tabela de "dicionário": liga hotel_id ao nome e à categoria (tier)
+        hoteis = (ler("hotels")[["hotel_id", "name", "tier"]]
+                  .rename(columns={"name": "hotel", "tier": "categoria"}))
 
-    decisoes = ler("rate_decisions").merge(hoteis, on="hotel_id")
-    decisoes["week_start"] = pd.to_datetime(decisoes["week_start"])
-    decisoes["year"] = decisoes["week_start"].dt.year
+        diario = ler("daily_market").rename(
+            columns={"hotel_name": "hotel", "tier": "categoria"})
+        diario["date"] = pd.to_datetime(diario["date"])
+        # RevPAR do grupo de concorrentes x quartos: serve para o RGI agregado
+        diario["cs_rec"] = diario["comp_set_revpar"] * diario["rooms_available"]
+        # Índices de preço (ARI) e de ocupação (MPI) já vêm prontos no dataset.
+        # Para juntar vários dias, ponderamos: ARI pelos quartos vendidos, MPI pelos disponíveis.
+        diario["ari_w"] = diario["ari"] * diario["rooms_sold"]
+        diario["mpi_w"] = diario["mpi"] * diario["rooms_available"]
 
-    aval = ler("reviews").merge(hoteis, on="hotel_id")
-    aval["stay_date"] = pd.to_datetime(aval["stay_date"])
-    aval["year"] = aval["stay_date"].dt.year
-    # traz o nome legível do cenário (ex.: "Breakfast and food")
-    aval = aval.merge(ler("review_scenarios")[["scenario_id", "label"]],
-                      on="scenario_id", how="left")
-    # tradução dos textos da interface (os comentários originais ficam em inglês)
-    aval["label"] = aval["label"].map(trad_cenario)
-    aval["sentiment"] = aval["sentiment"].map(trad_sentimento)
-    if "segment" in aval.columns:
-        aval["segment"] = aval["segment"].map(trad_segmento)
-    return diario, decisoes, aval
+        decisoes = ler("rate_decisions").merge(hoteis, on="hotel_id")
+        decisoes["week_start"] = pd.to_datetime(decisoes["week_start"])
+        decisoes["year"] = decisoes["week_start"].dt.year
+
+        aval = ler("reviews").merge(hoteis, on="hotel_id")
+        aval["stay_date"] = pd.to_datetime(aval["stay_date"])
+        aval["year"] = aval["stay_date"].dt.year
+        # traz o nome legível do cenário (ex.: "Breakfast and food")
+        aval = aval.merge(ler("review_scenarios")[["scenario_id", "label"]],
+                          on="scenario_id", how="left")
+        # tradução dos textos da interface (os comentários originais ficam em inglês)
+        aval["label"] = aval["label"].map(trad_cenario)
+        aval["sentiment"] = aval["sentiment"].map(trad_sentimento)
+        if "segment" in aval.columns:
+            aval["segment"] = aval["segment"].map(trad_segmento)
+        return diario, decisoes, aval
 
 
-diario, decisoes, aval = carregar()
+if not BANCO.is_file():
+    st.error("Banco de dados não encontrado. Execute primeiro python banco.py (ou python banco/banco.py).")
+    parar()
+
+try:
+    info = BANCO.stat()
+    diario, decisoes, aval = carregar(str(BANCO), (info.st_mtime_ns, info.st_size))
+except (sqlite3.Error, pd.errors.DatabaseError, OSError, ValueError, KeyError) as erro:
+    st.error(f"Não foi possível ler o banco SQLite: {erro}. Confira os dados e execute banco.py novamente.")
+    parar()
 
 
 # ===============================================================
@@ -1098,10 +1119,10 @@ elif secao == "Eventos e projeções":
     st.subheader("Dias comuns x dias de eventos")
     cols_ev = [c for c in diario.columns if "event" in c.lower()]
     if not cols_ev:
-        st.info("Não encontrei, no arquivo daily_market.jsonl, nenhuma coluna com "
+        st.info("Não encontrei, na tabela daily_market, nenhuma coluna com "
                 "“event” no nome. Veja abaixo as colunas disponíveis e confira no "
                 "README do dataset onde os eventos aparecem (talvez em outro arquivo).")
-        with st.expander("Colunas disponíveis em daily_market.jsonl"):
+        with st.expander("Colunas disponíveis na tabela daily_market"):
             st.write(list(diario.columns))
     else:
         col_ev = st.selectbox("Coluna que indica evento", cols_ev,
