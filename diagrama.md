@@ -1,7 +1,5 @@
 # Diagrama entidade-relacionamento: Port Alder Analytics
 
-![Diagrama](diagrama.png)
-
 Versão em Mermaid (aparece desenhada no GitHub e na prévia do VS Code com a extensão Mermaid):
 
 ```mermaid
@@ -75,3 +73,14 @@ erDiagram
 
 > O diagrama mostra as colunas principais. A lista completa de colunas está no README do dataset.
 > Confira com `PRAGMA table_info(nome_da_tabela);` no SQLite se os nomes batem com os seus arquivos.
+## Fluxo de dados do projeto
+
+```mermaid
+flowchart LR
+    A[Arquivos JSONL] --> B[banco.py]
+    B --> C[(port_alder.db)]
+    C --> D[dashboard.py - Streamlit]
+    C --> E[Consulta.sql]
+```
+
+O painel consulta diretamente as tabelas SQLite com Pandas; não lê JSONL.
