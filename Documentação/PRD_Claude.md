@@ -1,6 +1,6 @@
 
 
-PRD — Port Alder Analytics
+**PRD — Port Alder Analytics**
 Documento de Requisitos do Produto
 Versão: 3.1 (atualizada)
 Data de atualização: 01/12/2026
@@ -9,27 +9,34 @@ Projeto: Dashboard de Análise Hoteleira
 Curso: LabEduc — Projeto Final de Ciência de Dados
 Esta versão mantém a consolidação anterior e registra os avanços de 28/11 a 01/12/2026. O histórico das versões anteriores está na seção 18.
 
-1. Visão geral
+**1. Visão geral**
+
 O Port Alder Analytics é um dashboard web interativo, feito em Python (Streamlit), para analisar o desempenho de 14 hotéis da cidade fictícia de Port Alder, com dados sintéticos de 2027 e 2028.
 Ele é destinado à associação de hoteleiros da cidade: permite consultar indicadores financeiros, comparar hotéis, avaliar estratégias de preço e entender a satisfação dos hóspedes. É o trabalho final do curso e aplica programação, estatística, banco de dados e visualização de dados.
 
-2. Problema e perguntas centrais
+**2. Problema e perguntas centrais**
+
 Os hotéis têm dados de ocupação, receita, tarifas e avaliações, mas analisá-los separadamente dificulta enxergar problemas e oportunidades. O painel reúne tudo em um só lugar, de forma rápida, visual e compreensível.
 
-Desempenho: como cada hotel se sai em comparação com os concorrentes?
+**Desempenho: como cada hotel se sai em comparação com os concorrentes?
 Preços: as decisões semanais de mudança de tarifa estão dando resultado?
 Avaliações: a satisfação dos hóspedes acompanha o desempenho financeiro?
-3. Público-alvo e decisões que o painel apoia
+
+**3. Público-alvo e decisões que o painel apoia**
+
 Gestores e gerentes de hotéis, a associação de hoteleiros de Port Alder e profissionais que decidem preços. O painel deve ser compreensível mesmo para quem não programa, e por isso tem frases de resumo, textos de ajuda e um glossário.
 Três decisões que o painel ajuda a tomar (sugestão a confirmar, pois o enunciado pede que o público e as decisões sejam definidos):
 
 Quais hotéis precisam de atenção (RGI abaixo de 100).
 Manter, subir ou baixar o preço (preço cobrado contra a tarifa de referência e resultado das decisões anteriores).
 Onde melhorar a experiência do hóspede (notas, critérios de qualidade e comentários).
-4. O que o trabalho pede (enunciado oficial do LabEduc)
+
+**4. O que o trabalho pede (enunciado oficial do LabEduc)**
+
 Fonte: https://github.com/labeduc/trabalho-final/blob/main/docs/enunciado-trabalho-final.md
 
 Etapa	Entregável	Peso	Situação
+
 1. Exploração dos dados	Notebook 01_exploracao executado	10%	Parcial. O explorar.py foi executado (formatos, tipos e valores ausentes). Faltam o notebook, a comparação com o README, a transformação da coluna de listas (amenities) e uma função própria.
 2. Análise estatística	Notebook ou planilha com conclusões (1 página)	15%	Parcial, só no painel. Faltam impacto dos eventos, dias da semana, variação da diária por categoria, correlações por categoria, notas parciais e a projeção para 2029.
 3. Banco de dados e SQL	Diagrama ER, banco SQLite ou DuckDB e notebook de consultas	15%	Em andamento. Foram preparados banco.py, arquivo de consultas SQL e diagrama ER. Falta confirmar a execução completa e preparar o notebook de consultas exigido.
@@ -38,17 +45,22 @@ Etapa	Entregável	Peso	Situação
 6. Documentação e apresentação	Diário de campo, relatório executivo (até 2 páginas) e apresentação de 3 a 5 minutos	20%	Em andamento. Diário de bordo concluído, PRDs atualizados e README preparado. Faltam confirmar o relatório executivo, a apresentação final e a organização da entrega no GitHub.
 Os notebooks devem ser entregues já executados. Os pesos seguem o enunciado e vale reconferi-los com o professor.
 
-5. Decisão de formato do painel
+**5. Decisão de formato do painel**
+
 Decisão do aluno: o site será feito só em Python (Streamlit).
 Risco: o enunciado pede uma pasta dashboard/ em HTML, CSS e JavaScript que abra no navegador sem nenhuma instalação. O Streamlit depende de um servidor Python, então a entrega pode não ser aceita nesse formato.
 Mitigação: (a) confirmar com o professor se o Streamlit é aceito; (b) publicar o painel no Streamlit Community Cloud, que oferece um link aberto no navegador a partir de um repositório do GitHub; (c) entregar o repositório com requirements.txt e README.md.
 O esqueleto em HTML, CSS e JavaScript criado no início (dashboard/) usa dados de exemplo e está fora do foco. Fica como alternativa, caso o professor exija o formato web puro.
-6. Dados do projeto
-6.1. Fonte e avisos
+
+**6. Dados do projeto**
+
+**6.1. Fonte e avisos**
+
 Fonte: https://www.kaggle.com/datasets/crissymoon/nice-rooms-hotel-revenue-rate-intelligence
 O conjunto é sintético (licença CC BY 4.0, conforme o enunciado): hotéis, hóspedes e avaliações foram gerados por simulação. Moeda: ainda não foi conferida. O painel exibe R$ por escolha do aluno (constante MOEDA), e uma revisão externa afirmou que os valores são em dólar. Conferir no README.md do dataset.
 
-6.2. Arquivos
+**6.2. Arquivos**
+
 Arquivo	Linhas	Colunas	Conteúdo	Usado no painel
 hotels.jsonl	14	17	Cadastro: hotel_id, name, tier, rooms, comp_set...	Sim (nome e categoria)
 room_types.jsonl	42	10	Tipos de quarto por hotel	Não
@@ -59,17 +71,22 @@ reviews.jsonl	12.077	26	Avaliações: nota, texto, cenário, canal, segmento, se
 review_scenarios.jsonl	11	7	Cenários de avaliação	Sim
 Arquivos de apoio na pasta: README.md (documentação do dataset) e três notebooks do autor (01-market-and-mars, 02-reviews-and-scenarios, 03-horizon-projection).
 
-6.3. Relações e qualidade
+**6.3. Relações e qualidade**
+
 hotel_id liga hotels, room_types, daily_market, weekly_performance, rate_decisions e reviews. scenario_id liga reviews a review_scenarios.
 daily_market: 10.192 = 14 hotéis × 728 dias, a partir de 04/01/2027. weekly_performance: 1.456 = 14 × 104 semanas.
 Valores ausentes: nenhum nos arquivos principais. Em weekly_performance, flow_through tem 728 e mean_rating, positive_share, sentiment_index e response_rate têm 27 cada (semanas sem avaliações). Em reviews, response_hours tem 3.769 (avaliações sem resposta do hotel, leitura provável).
 Valores vistos nas colunas de texto: ação (hold, lower, raise) e resultado (better, in line, worse).
-6.4. Pontos a verificar
+
+**6.4. Pontos a verificar**
+
 O README.md do dataset ainda não foi lido: moeda, definição do MARS e do RGI e ponderação das métricas dos concorrentes.
 rooms_available e available_rooms parecem duplicadas (o painel usa rooms_available).
 rate_decisions tem 14 linhas a menos que weekly_performance (uma semana).
 current_adr e mars_rate de rate_decisions não coincidem com os do daily_market para o mesmo hotel e semana (H01, 04/01/2027: 187,76 e 184,54 contra 167,38 e 166,46). O rate_gap_pct parece vir da base diária.
-7. Indicadores e fórmulas
+
+**7. Indicadores e fórmulas**
+
 Indicador	Fórmula	Colunas
 Receita de hospedagem	soma da receita das diárias (não inclui receitas extras)	room_revenue
 Ocupação	quartos vendidos ÷ quartos disponíveis	rooms_sold, rooms_available
@@ -82,7 +99,8 @@ Regra de ouro: somar primeiro e dividir depois. Nunca tirar a média das médias
 Verificação com uma linha real (hotel H01, 04/01/2027): 95 ÷ 168 = 0,5655 (ocupação); 15.901,10 ÷ 95 = 167,38 (ADR); 15.901,10 ÷ 168 = 94,65 (RevPAR); 94,65 ÷ 91,72 × 100 = 103,19 (RGI); 101,42 × 101,75 ÷ 100 = 103,19 (ARI × MPI ÷ 100). Todos batem com o dataset.
 Atenção do enunciado: as métricas dos concorrentes são ponderadas. O painel usa as colunas ari e mpi do próprio dataset, ponderadas pelos quartos, e mostra a diferença entre ARI × MPI ÷ 100 e o RGI como conferência.
 
-8. Estrutura do painel (Streamlit)
+**8. Estrutura do painel (Streamlit)**
+
 Seção	O que mostra
 Visão geral	Frase de resumo; seis cartões (receita de hospedagem, ocupação, ADR, RevPAR, RGI e nota média) com texto de ajuda; RevPAR por hotel; ocupação mês a mês com seletor “Todos juntos” ou “Cada hotel” (linhas por ano ou mapa de calor hotel × mês); tabela ano contra ano.
 Desempenho dos hotéis	Frase de resumo; RGI por hotel (barras horizontais, linha em 100); ocupação por hotel; mapa de posicionamento em quadrantes (índice de preço × índice de ocupação); ranking ordenado por RGI, com estrelas.
@@ -90,7 +108,8 @@ Estratégias de preços	Frase de resumo; três cartões; preço cobrado × tarif
 Avaliações dos hóspedes	Frase de resumo; seis cartões; comentários em balões (filtros por nota, sentimento e cenário, de 6 a 48 por vez); estrelas por hotel; notas por hotel em barras empilhadas; motivos por sentimento; mapa de calor dos critérios; fluxo (Sankey) do cenário até a nota; nuvens de palavras positivas e negativas; nota média por mês e por tipo de hóspede; nota × RevPAR com correlação.
 Elementos comuns: faixa de título com a pergunta da seção; glossário na barra lateral; aviso de dados fictícios na barra lateral e rodapé com a fonte dos dados; títulos de gráfico que dizem de quais hotéis são; aviso quando o filtro não deixa nenhum registro.
 
-9. Filtros e comportamento
+**9. Filtros e comportamento**
+
 Filtro	Situação
 Hotel	Implementado (seleção múltipla; vazio = todos)
 Categoria	Implementado (coluna tier)
@@ -99,7 +118,8 @@ Período	Implementado (barra deslizante com data inicial e final)
 Tipo de quarto	Não aplicado. O daily_market é por hotel, e só reviews e room_types têm tipo de quarto. Decisão pendente: aplicar só às avaliações ou retirar do escopo
 Comportamento: ao escolher um filtro, indicadores, gráficos, tabelas e a frase “Em resumo” são atualizados ao mesmo tempo. Quando o filtro não deixa nenhum registro, o painel mostra um aviso (o rodapé continua visível) em vez de quebrar.
 
-10. Identidade visual
+**10. Identidade visual**
+
 Cor	Código	Uso
 Marrom escuro (PRD)	#321A1D	Referência original; hoje o fundo é um tom mais escuro (#241214)
 Vinho (PRD)	#86272B	Degradês
@@ -116,7 +136,9 @@ Cores com sentido: verde = melhor ou positivo; areia = dentro do esperado ou mis
 Estrelas: escala de 0 a 5, arredondada para a estrela inteira mais próxima (4,5 vira 5). A nota aparece ao lado com duas casas decimais, para que 3,45 e 3,55 não pareçam iguais.
 Legibilidade: o CSS não depende do tema do Streamlit (cada cartão tem fundo próprio e as cores do texto são forçadas). O iniciar.bat abre o painel com o tema escuro; as tabelas do Streamlit só ficam escuras com esse tema.
 O menu lateral usa os botões de seleção do Streamlit. Ícones no menu ficam como melhoria opcional.
-11. Tecnologias e execução
+
+**11. Tecnologias e execução**
+
 Python 3.13 e VS Code.
 Pandas: leitura (pd.read_json(..., lines=True)), junção e agregação.
 Plotly Express e graph_objects: gráficos interativos.
@@ -125,7 +147,9 @@ wordcloud (opcional): nuvens de palavras. Sem ela, o painel mostra barras com as
 SQLite: banco relacional da Etapa 3, com script Python de importação dos sete arquivos JSONL e oito consultas SQL preparadas. Execução integral ainda não confirmada. Google Colab: notebooks.
 Como executar: python -m pip install -r requirements.txt e depois python -m streamlit run dashboard.py, ou dois cliques em iniciar.bat. Se a biblioteca wordcloud falhar ao instalar, apagar a linha dela do requirements.txt. O painel não usa fontes da internet.
 Como publicar (link para entregar): criar um repositório no GitHub com dashboard.py, requirements.txt, a pasta .streamlit e a pasta dados/ com os arquivos .jsonl (cerca de 21 MB); entrar em share.streamlit.io com a conta do GitHub, escolher Create app, indicar o repositório e o arquivo dashboard.py e clicar em Deploy.
-12. Arquivos do projeto
+
+**12. Arquivos do projeto**
+
 Arquivo ou pasta	Descrição	Situação
 explorar.py	Diagnóstico dos 7 arquivos de dados	Executado
 dashboard_python/dashboard.py	O painel	Em uso; caminho de dados corrigido e funcionamento confirmado em 30/11
@@ -147,7 +171,8 @@ README.md: documentação geral do projeto, prevista na raiz do repositório.
 diario_de_bordo.md, PRD_ChatGPT.md e PRD_Claude.md: documentação do desenvolvimento e registro do uso das duas IAs.
 GitHub: organização e envio em andamento pelo site, pois houve dificuldade com GitHub Desktop. Não há confirmação de publicação completa.
 Estrutura recomendada para a entrega (ajustar os caminhos dos scripts se forem movidos): dados/, banco/, dashboard/, notebooks/ e documentacao/, além do README.md e requirements.txt nos locais adequados. A estrutura final do repositório ainda precisa ser conferida.
-13. Requisitos mínimos do painel (Etapa 5)
+
+**13. Requisitos mínimos do painel (Etapa 5)**
 Requisito	Situação
 Pelo menos 4 indicadores calculados	Atendido (são 6)
 Pelo menos 3 gráficos	Atendido (Plotly; o enunciado cita a biblioteca vista no Módulo 9, a confirmar)
@@ -159,7 +184,9 @@ Fonte dos dados e aviso de dataset sintético no rodapé	Atendido
 Abrir sem instalação	Não atendido pelo Streamlit; depende de publicar o link
 Dois indicadores batendo com o notebook	Pendente
 Console do navegador sem erros	Pendente. Um erro removeChild apareceu uma vez; hipótese: tradução automática do navegador (os blocos em HTML têm translate="no"); não confirmado
-14. Visualizações (Etapa 4)
+
+**14. Visualizações (Etapa 4)**
+
 #	Gráfico pedido	Situação no painel
 1	Barras por categoria (ocupação, diária e RevPAR)	Parcial: há barras por hotel; falta a comparação por categoria
 2	Linhas de ocupação e diária em dois anos, com eventos	Parcial: há ocupação mensal e preço semanal; os eventos não aparecem
@@ -171,7 +198,8 @@ Console do navegador sem erros	Pendente. Um erro removeChild apareceu uma vez; h
 8	Dispersão interativa	Feito (bolhas com informações ao passar o mouse)
 Extra: mapas de calor. O entregável da etapa é o notebook executado, com justificativa e conclusão por gráfico, que ainda não foi feito.
 
-15. Pendências e riscos
+**15. Pendências e riscos**
+
 Prioridade	Pendência	Ação
 Alta	Etapa 3 (banco de dados) preparada, validação pendente	Executar banco.py, conferir sete tabelas e oito consultas, revisar diagrama e preparar notebook de consultas.
 Alta	Notebooks 01, 02 e 04 não entregues	Reaproveitar o código do painel
@@ -187,7 +215,8 @@ Baixa	Opcionais: menu com ícones, ícones nos cartões, seção de recomendaç�
 Baixa	Coluna “Voltariam (%)” com ponto decimal (limite do Streamlit)	Aceitar
 Sobre os testes: inicialmente a lógica foi testada com dados simulados. Em 30/11, a mudança dos JSONL para dados/ provocou erro de localização; o caminho foi corrigido e a aluna confirmou que o dashboard voltou a funcionar. Isso não comprova todos os indicadores, o layout móvel ou a execução do banco SQLite.
 
-16. Próximos passos
+**16. Próximos passos**
+
 Ler o README.md do dataset e confirmar moeda, MARS, RGI e ponderação.
 Confirmar com o professor se o painel em Streamlit é aceito.
 Fazer o notebook 01_exploracao (executado).
@@ -196,24 +225,35 @@ Validar o banco SQLite já preparado, executar as consultas e documentar seus re
 Fazer o notebook 04_visualizacao, reaproveitando os gráficos do painel.
 Publicar o painel, testar no celular e conferir dois indicadores contra o notebook.
 Finalizar relatório executivo e apresentação; organizar README, diário de bordo e PRDs no GitHub, preservando as pastas.
-17. Documentação e apresentação
+
+**17. Documentação e apresentação**
+
 Diário de campo (concluído pela aluna; conferir limite de 1 a 2 páginas exigido): três prompts úteis e por que funcionaram (por exemplo, colar a saída do explorar.py, enviar um print do problema e pedir o plano antes de mudar o código); um erro da IA corrigido (o tema escuro com texto ilegível, que só tinha sido testado na lógica dos dados); um aprendizado (somar antes de dividir). Escrever com as próprias palavras.
 Relatório executivo (até 2 páginas): contexto em poucas linhas; resposta às três perguntas com dois ou três números do painel final; limitações (dados sintéticos, correlação não prova causa, só 14 hotéis, comparação sempre dentro da mesma categoria); decisões recomendadas.
 Apresentação (3 a 5 minutos): demonstrar o painel e explicar o código em quatro ideias (carregar e juntar, somar antes de dividir, filtros que viram tabelas filtradas, gráfico = agregação + Plotly). O roteiro está no documento da seção 12.
 Não citar nenhum número que não esteja visível no painel.
-18. Registro de decisões
-Versão	Data	Principais decisões
+
+**18. Registro de decisões
+Versão	Data	Principais decisões**
+
 1.0	17/11/2026	Nome, objetivo (14 hotéis), referências, paleta vinho e bege, quatro seções, KPIs, estrelas na tabela, tecnologias (Python e HTML com Chart.js)
+
 1.1 e 1.2	17/11/2026	Esqueleto em HTML; protótipo em Streamlit; exploração dos 7 arquivos; fórmulas conferidas; regra das estrelas; filtro de tipo de quarto só nas avaliações; análise de avaliações ampliada (comentários, critérios, correlação)
-1.3 e 1.4	17/11/2026	Tema escuro a partir de referências visuais; correção do texto ilegível com cores forçadas por CSS
+
+1.3 e 1.4	17/11/2026	Tema escuro a partir de referências visuais; correção do texto ilegível com cores forçadas por
+CSS
+
 1.5 a 1.7	17/11/2026	Avaliações em balões; período em barra deslizante; valores em R$; resumos, ajudas e glossário; títulos com escopo; ocupação “cada hotel”; notas por hotel; faixa de título sem pílula; legendas sem sobreposição
+
 1.8 e 1.9	24/11/2026	Conferência do enunciado oficial; decisão de fazer o painel só em Python, com risco e mitigação (Community Cloud)
+    
 2.0	24/11/2026	Rodapé com fonte e aviso; quadrantes; histograma por categoria; Sankey; nuvens com plano B; README e requirements; sem fonte da internet
+    
 2.1 a 2.4	24/11/2026	CSS independente do tema; iniciar.bat; espaçamento dos gráficos; Sankey escuro; “Receita de hospedagem”; filtros em português; estrelas com duas casas; barras horizontais; cores e nomes dos resultados das decisões
+    
 3.0	28/11/2026	Reescrita consolidada do PRD
+
 3.1	01/12/2026	Diário de bordo concluído; documentação e PRDs organizados; preparação do banco SQLite, diagrama ER e oito consultas SQL; transferência dos JSONL para dados/; correção do caminho do dashboard confirmada em 30/11; preparação da entrega pelo GitHub.
-Observação: números vistos em prints e protótipos são ilustrativos até serem conferidos no painel final.
 
 Protocolo de atualização
 Atualizar este PRD ao fim de cada sessão: aumentar a versão, registrar a mudança na seção 18 e atualizar as seções 4, 13, 14 e 15.
-Objetivo da próxima atualização: registrar a execução do banco e das consultas, a leitura do README do dataset (moeda, MARS e RGI), a resposta do professor sobre o formato, a validação dos indicadores e a conclusão da entrega no GitHub.
